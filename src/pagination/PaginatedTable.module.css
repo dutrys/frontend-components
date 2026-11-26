@@ -15,6 +15,10 @@
   border-bottom-color: var(--color-base-200);
 }
 
+.table tbody th {
+  font-weight: normal;
+}
+
 .table tbody tr td:first-child,
 .table tbody tr th:first-child,
 .table thead tr th:first-child,
