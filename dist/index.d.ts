@@ -574,7 +574,7 @@ declare const TextareaFormField: <TFieldValues extends FieldValues = FieldValues
     maxLength?: number;
 }) => react_jsx_runtime.JSX.Element;
 declare const RadioBoxFormField: <T extends string>({ name, options, label, value, onChange, size, }: {
-    size: "sm" | "xs" | "lg";
+    size?: "sm" | "xs" | "lg";
     name: string;
     value: T;
     label?: string;

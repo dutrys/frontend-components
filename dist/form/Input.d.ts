@@ -61,7 +61,7 @@ export declare const TextareaFormField: <TFieldValues extends FieldValues = Fiel
     maxLength?: number;
 }) => import("react/jsx-runtime").JSX.Element;
 export declare const RadioBoxFormField: <T extends string>({ name, options, label, value, onChange, size, }: {
-    size: "sm" | "xs" | "lg";
+    size?: "sm" | "xs" | "lg";
     name: string;
     value: T;
     label?: string;

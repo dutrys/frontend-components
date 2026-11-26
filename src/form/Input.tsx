@@ -366,7 +366,7 @@ export const RadioBoxFormField = <T extends string>({
   onChange,
   size,
 }: {
-  size: "sm" | "xs" | "lg";
+  size?: "sm" | "xs" | "lg";
   name: string;
   value: T;
   label?: string;
