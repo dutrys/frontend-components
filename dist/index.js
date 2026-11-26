@@ -98,7 +98,7 @@ const ParallelDialog = ({ dialogButtons, title, children, onClosed, className, r
         }
     };
     return (jsxs("dialog", { "data-testid": "modal-dialog", open: true, className: "modal modal-bottom modal-middle overflow-y-auto z-1100", ...rest, children: [jsxs("div", { className: cx("modal-box max-h-none overflow-y-visible rounded-field my-4 relative", className, {
-                    "p-4": hasPaddingClass(className),
+                    "p-4": !hasPaddingClass(className),
                 }), onKeyDown: (e) => e.key === "Escape" && closeModal(), children: [jsx(Tooltip, { id: TOOLTIP_PARALLEL_ID, place: "top" }), title ? (jsxs("div", { className: "flex gap-2 mb-4", children: [jsx("h3", { className: "grow shrink truncate font-bold text-lg mt-0.5", tabIndex: -1, children: title }), dialogButtons, jsx("button", { type: "button", className: "btn btn-circle btn-sm", onClick: closeModal, children: jsx(XMarkIcon, { className: "size-4" }) })] })) : (jsxs("div", { className: "absolute right-4 top-4 flex gap-2 z-1101", children: [dialogButtons, jsx("a", { href: "#", className: "btn btn-circle btn-sm", onClick: closeModal, children: jsx(XMarkIcon, { className: "size-4" }) })] })), children] }), jsx("form", { method: "dialog", onSubmit: (e) => {
                     e.preventDefault();
                     closeModal();

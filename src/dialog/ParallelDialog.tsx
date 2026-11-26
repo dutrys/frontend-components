@@ -52,7 +52,7 @@ export const ParallelDialog = ({
     >
       <div
         className={cx("modal-box max-h-none overflow-y-visible rounded-field my-4 relative", className, {
-          "p-4": hasPaddingClass(className),
+          "p-4": !hasPaddingClass(className),
         })}
         onKeyDown={(e) => e.key === "Escape" && closeModal()}
       >
