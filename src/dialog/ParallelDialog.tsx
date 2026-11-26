@@ -4,6 +4,7 @@ import { XMarkIcon } from "@heroicons/react/24/outline";
 import { Tooltip } from "react-tooltip";
 import { addLocale } from "../pagination/Link";
 import cx from "classnames";
+import { hasPaddingClass } from "../utils/classes";
 
 export const TOOLTIP_PARALLEL_ID = "parallel-tooltip";
 
@@ -50,7 +51,9 @@ export const ParallelDialog = ({
       {...rest}
     >
       <div
-        className={cx("modal-box max-h-none overflow-y-visible rounded-field p-4 my-4 relative", className)}
+        className={cx("modal-box max-h-none overflow-y-visible rounded-field my-4 relative", className, {
+          "p-4": hasPaddingClass(className),
+        })}
         onKeyDown={(e) => e.key === "Escape" && closeModal()}
       >
         <Tooltip id={TOOLTIP_PARALLEL_ID} place="top" />
@@ -88,4 +91,6 @@ export const ParallelDialog = ({
   );
 };
 
-export const ParallelDialogButtons = ({ children }: { children: React.ReactNode }) => <div className="p-4 -mx-4 mt-4 -mb-4 bg-base-200 rounded-b-field flex gap-4 justify-end">{children}</div>;
+export const ParallelDialogButtons = ({ children }: { children: React.ReactNode }) => (
+  <div className="p-4 -mx-4 mt-4 -mb-4 bg-base-200 rounded-b-field flex gap-4 justify-end">{children}</div>
+);
