@@ -186,7 +186,7 @@ const options = {
     },
 };
 const TOOLTIP_GLOBAL_ID = "global";
-const Toaster = () => {
+const Toaster = ({ className }) => {
     const { toasts } = useToasterStore();
     // Enforce Limit (1 toast)
     React.useEffect(() => {
@@ -195,7 +195,7 @@ const Toaster = () => {
             .filter((_, i) => i >= 1)
             .forEach((t) => toast.dismiss(t.id));
     }, [toasts]);
-    return (jsxs(Fragment, { children: [jsx(Tooltip, { id: TOOLTIP_GLOBAL_ID, className: "text-xs!", place: "top" }), jsx(Toaster$1, { position: "top-center", children: (t) => {
+    return (jsxs(Fragment, { children: [jsx(Tooltip, { id: TOOLTIP_GLOBAL_ID, className: cx("text-xs!", className), place: "top" }), jsx(Toaster$1, { position: "top-center", children: (t) => {
                     const type = options[t.type] || options.success;
                     return (jsxs("div", { "data-testid": "toast", onClick: () => toast.remove(t.id), className: "cursor-pointer flex items-center w-full max-w-xs p-4 mb-4 text-gray-500 bg-white rounded-lg shadow-sm dark:text-gray-400 dark:bg-gray-800", role: "alert", children: [t.icon ? (t.icon) : (jsxs("div", { className: `inline-flex items-center justify-center shrink-0 w-8 h-8 rounded-lg ${type.classNames} ${t.className}`, children: [type.icon, jsx("span", { className: "sr-only", children: t.type })] })), jsx("div", { className: "ml-3 text-sm font-normal sentry-unmask", children: resolveValue(t.message, t) })] }));
                 } })] }));

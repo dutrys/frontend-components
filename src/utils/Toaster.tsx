@@ -2,6 +2,7 @@ import * as React from "react";
 import toast, { resolveValue, Toaster as ReactHotToast, useToasterStore } from "react-hot-toast";
 import { CheckCircleIcon, ExclamationCircleIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import { Tooltip } from "react-tooltip";
+import cx from "classnames";
 
 const options: {
   [index: string]: {
@@ -29,7 +30,7 @@ const options: {
 
 export const TOOLTIP_GLOBAL_ID = "global";
 
-export const Toaster = () => {
+export const Toaster = ({ className }: { className?: string }) => {
   const { toasts } = useToasterStore();
 
   // Enforce Limit (1 toast)
@@ -42,7 +43,7 @@ export const Toaster = () => {
 
   return (
     <>
-      <Tooltip id={TOOLTIP_GLOBAL_ID} className="text-xs!" place="top" />
+      <Tooltip id={TOOLTIP_GLOBAL_ID} className={cx("text-xs!", className)} place="top" />
 
       <ReactHotToast position="top-center">
         {(t) => {

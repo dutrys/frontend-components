@@ -739,7 +739,9 @@ declare const HumanDate: ({ date, from, includeSeconds, tooltipId, disableToolti
 }) => react_jsx_runtime.JSX.Element | null;
 
 declare const TOOLTIP_GLOBAL_ID = "global";
-declare const Toaster: () => react_jsx_runtime.JSX.Element;
+declare const Toaster: ({ className }: {
+    className?: string;
+}) => react_jsx_runtime.JSX.Element;
 
 declare const DateTime: ({ date, format }: {
     date: string;
