@@ -194,13 +194,13 @@ export const useFormSubmit = <T extends FieldValues, R = unknown>(
     savedText?: string;
     confirm?: boolean;
   } = {},
-): Omit<UseFormReturn<T>, "handleSubmit"> & {
+): UseFormReturn<T> & {
   confirm?: {
     needsConfirm: boolean;
     setNeedsConfirm: (needsConfirm: boolean) => void;
     showDialog: () => void;
   };
-  handleSubmit: (
+  submitWithErrors: (
     doSubmitCallback: (data: T) => Promise<ServerError | R>,
   ) => (e?: React.BaseSyntheticEvent) => Promise<unknown>;
 } => {
@@ -311,7 +311,7 @@ export const useFormSubmit = <T extends FieldValues, R = unknown>(
           },
         }
       : undefined,
-    handleSubmit,
+    submitWithErrors: handleSubmit,
   };
 };
 

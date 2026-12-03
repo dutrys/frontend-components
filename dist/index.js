@@ -1,7 +1,7 @@
 'use client';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import * as React from 'react';
-import React__default, { useState, useRef, useEffect, useMemo, createContext, useContext, Fragment as Fragment$1, useCallback, useId } from 'react';
+import React__default, { useState, useRef, useEffect, useMemo, createContext, useContext, Fragment as Fragment$1, useSyncExternalStore, useCallback, useId } from 'react';
 import { useFloating, offset, flip, shift, arrow, autoUpdate, useFocus, useHover, safePolygon, useClick, useDismiss, useInteractions, FloatingPortal, FloatingArrow, size } from '@floating-ui/react';
 import cx from 'classnames';
 import { XMarkIcon, ExclamationTriangleIcon, CheckCircleIcon, ExclamationCircleIcon, ChevronDownIcon, EllipsisHorizontalIcon, CheckIcon, Cog6ToothIcon, AdjustmentsHorizontalIcon, ClockIcon, CalendarIcon, ChevronUpDownIcon, FunnelIcon, PlusIcon, RectangleStackIcon, QueueListIcon, MagnifyingGlassIcon, ChevronUpIcon, ChevronDoubleLeftIcon, ChevronDoubleRightIcon, ChevronDoubleDownIcon } from '@heroicons/react/24/outline';
@@ -657,7 +657,7 @@ const useFormSubmit = (formOptions = {}) => {
                 },
             }
             : undefined,
-        handleSubmit,
+        submitWithErrors: handleSubmit,
     };
 };
 const ConfirmSave = ({ onConfirm }) => {
@@ -1145,7 +1145,17 @@ const Select = ComboBox;
  */
 const SelectOption = ComboBoxOption;
 
+const subscribe = () => () => { };
+/**
+ * False during the server render and hydration, true once mounted on the client.
+ *
+ * Use it to keep client-only state (e.g. a react-query cache that another component already
+ * filled) out of the first client render, so it matches the server HTML.
+ */
+const useHydrated = () => useSyncExternalStore(subscribe, () => true, () => false);
+
 const ComboBoxPaginatedFromApi = ({ onChange, name, value, searchFromChars = 3, queryKey, queryFn, optionLabel = (model) => model.name, optionValue = (model) => model.id, onInitialChange, staleTime, ...rest }) => {
+    const hydrated = useHydrated();
     const [query, setQuery] = useState("");
     const [valueModel, setValueModel] = useState(typeof value === "object" ? value : null);
     const { isLoading, data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
@@ -1238,6 +1248,9 @@ const ComboBoxPaginatedFromApi = ({ onChange, name, value, searchFromChars = 3, 
         onInitialChange?.(byId.data[0]);
     }, [value, loadedModel, byId]);
     const t = useTranslations();
+    // Server-rendered selects never have query data; hide loading state until hydrated so a cache
+    // filled by another select with the same queryKey can't cause a hydration mismatch.
+    const showLoading = isLoading && hydrated;
     const { ref, inView } = useInView({ threshold: 0.5 });
     useEffect(() => {
         if (inView) {
@@ -1247,7 +1260,7 @@ const ComboBoxPaginatedFromApi = ({ onChange, name, value, searchFromChars = 3, 
     return (jsx(ComboBox, { ...rest, disabled: rest.disabled, onChange: (v) => {
             setValueModel(v);
             onChange(v);
-        }, onQueryChange: setQuery, options: data?.pages.flatMap((d) => d?.data || []) ?? [], value: valueModel, optionLabel: optionLabel, afterInput: isLoading && !rest.disabled ? jsx(LoadingComponent, { loadingClassName: "loading-xs text-primary" }) : undefined, hideNoItemsOption: isLoading, afterOptions: jsxs(Fragment, { children: [rest.afterOptions, isFetchingNextPage || isLoading ? (jsx(LoadingComponent, { className: "my-2", loadingClassName: "loading-xs" })) : (hasNextPage && (jsx("div", { className: "text-center", children: jsx("button", { ref: ref, className: "btn btn-ghost btn-xs my-1 btn-wide", onClick: () => fetchNextPage(), children: t("infiniteScroll.loadMore") }) })))] }) }));
+        }, onQueryChange: setQuery, options: data?.pages.flatMap((d) => d?.data || []) ?? [], value: valueModel, optionLabel: optionLabel, afterInput: showLoading && !rest.disabled ? jsx(LoadingComponent, { loadingClassName: "loading-xs text-primary" }) : undefined, hideNoItemsOption: showLoading, afterOptions: jsxs(Fragment, { children: [rest.afterOptions, isFetchingNextPage || showLoading ? (jsx(LoadingComponent, { className: "my-2", loadingClassName: "loading-xs" })) : (hasNextPage && (jsx("div", { className: "text-center", children: jsx("button", { ref: ref, className: "btn btn-ghost btn-xs my-1 btn-wide", onClick: () => fetchNextPage(), children: t("infiniteScroll.loadMore") }) })))] }) }));
 };
 /**
  * @deprecated use ComboBoxPaginatedFromApi
@@ -1342,14 +1355,17 @@ var styles$3 = {"desc":"Input-module_desc__3D3hV"};
 const ITEMS_PER_PAGE = 50;
 const ComboBoxFromApi = ({ name, value, queryKey, queryFn, optionLabel = (model) => model.name, optionValue = (model) => model.id, filter, ...rest }) => {
     const t = useTranslations();
+    const hydrated = useHydrated();
     const [query, setQuery] = useState("");
-    const { isLoading, data } = useQuery({
+    const queryResult = useQuery({
         enabled: !rest.disabled,
         queryKey,
         queryFn,
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,
     });
+    const data = hydrated ? queryResult.data : undefined;
+    const isLoading = hydrated && queryResult.isLoading;
     const [currentPage, setCurrentPage] = useState(1);
     const onQueryChange = useCallback((q) => {
         setQuery(q);
@@ -1454,11 +1470,11 @@ const TextareaFormField = (props) => {
                             return r.onChange(e);
                         } }), props.maxLength && (jsx("div", { className: "badge badge-xs badge-ghost absolute right-1 bottom-1", children: `${length}/${props.maxLength}` })), jsxs("span", { children: [props.label, props.required ? jsx(Required, {}) : null] })] }), props.desc && (jsx("div", { className: `text-xs mt-0.5 text-gray-500 ${styles$3.desc}`, children: jsx("span", { children: props.desc }) })), props.error && jsx(InputErrors, { className: "text-xs text-error mt-1", errors: props.error })] }));
 };
-const RadioBoxFormField = ({ name, options, label = "", value, onChange, size, }) => (jsxs("div", { className: cx({
+const RadioBoxField = ({ name, options, label = "", value, onChange, size, radioClassName = "radio-primary", labelClassName, }) => (jsxs("div", { className: cx({
         "text-sm": size === "sm",
         "text-lg": size === "lg",
         "text-xs": size === "xs",
-    }), children: [label || "", jsx("div", { className: "flex flex-col pt-2 gap-2", children: Object.entries(options).map(([key, label]) => (jsxs("label", { children: [jsx("input", { type: "radio", checked: value === key, name: name, value: key, onChange: () => onChange(key), className: cx("radio radio-primary", {
+    }), children: [label && labelClassName ? jsx("span", { className: labelClassName, children: label }) : (label ?? ""), jsx("div", { className: "flex flex-col pt-2 gap-2", children: Object.entries(options).map(([key, label]) => (jsxs("label", { children: [jsx("input", { type: "radio", checked: value === key, name: name, value: key, onChange: () => onChange(key), className: cx("radio", radioClassName, {
                             "radio-sm": size === "sm",
                             "radio-lg": size === "lg",
                             "radio-xs": size === "xs",
@@ -2922,5 +2938,5 @@ const FilterButton = ({ className, filter, onSubmitParams, onParseParams, }) => 
                                                     }, children: jsx(XMarkIcon, { className: "size-3" }) })] }, JSON.stringify(val) + "_" + i)))] })) })), v.type === FilterType.BOOLEAN && (jsxs("div", { className: "join w-full", children: [jsx("button", { type: "button", className: cx("btn grow btn-xs join-item", { "btn-neutral": watched[key] === true }), onClick: () => (watched[key] === true ? setValue(key, undefined) : setValue(key, true)), children: v.label.toUpperCase() }), jsx("button", { onClick: () => (watched[key] === false ? setValue(key, undefined) : setValue(key, false)), className: cx("btn grow btn-xs join-item", { "btn-neutral": watched[key] === false }), type: "button", children: `${t("general.no").toUpperCase()} ${v.label.toUpperCase()}` })] })), v.type === FilterType.OPTIONS && (jsx("div", { className: cx("join w-full", { "join-vertical": Object.entries(v.options ?? {}).length > 2 }), children: Object.entries(v.options ?? {}).map(([value, label]) => (jsx("button", { className: cx("btn grow btn-xs join-item", { "btn-neutral": watched[key] === value }), type: "button", onClick: () => (watched[key] === value ? setValue(key, undefined) : setValue(key, value)), children: label }, value))) }))] }, `${key}-${i}`))), jsx(SaveButton, { className: "btn-sm w-full", children: t("general.filter") })] }) }));
 };
 
-export { AlertErrors, Archive, ArchiveButtonWithDialog, Backdrop, BulkActions, BulkDropDownActions, CheckboxField, CheckboxFormField, ComboBox, ComboBoxField, ComboBoxFormField, ComboBoxFromApi, ComboBoxFromApiField, ComboBoxFromApiFormField, ComboBoxOption, ComboBoxPaginatedFromApi, ComboBoxPaginatedFromApiField, ComboBoxPaginatedFromApiFormField, ConfirmSave, DateField, DateFormField, DateInput, DateRangeField, DateRangeInput, DateTime, DateTimeFormField, DateTimePicker, FilterButton, FilterDate, FilterDateFromTo, FilterDateRange, FilterLink, FilterNumberRange, FilterOptions, FilterOptionsExpandable, FilterPagination, FilterSelectOptions, FilterText, FilterType, GeneralErrors, GeneralErrorsInToast, HeaderResponsive, HeaderResponsivePaginated, HumanDate, IndeterminateCheckbox, InputErrors, Label, LoadingComponent, LocalStorage, MoreActions, NoCountPagination, NumberFormField, PAGINATED_IGNORE_ROW_CLICK, PaginatedTable, PaginatedTableClient, Pagination, ParallelDialog, ParallelDialogButtons, Popover, PortalSSR, RadioBoxFormField, Required, SaveButton, ScreenSize, Search, Select, SelectField, SelectFormField, SelectFromApi, SelectFromApiField, SelectFromApiFormField, SelectOption, SelectPaginatedFromApi, SelectPaginatedFromApiField, SelectPaginatedFromApiFormField, SideDialog, SidebarLayout, SidebarMenu, TOOLTIP_GLOBAL_ID, TOOLTIP_PARALLEL_ID, TOOLTIP_SIDEBAR_ID, TableLink, TextField, TextFormField, TextareaFormField, TimeFormField, TimePicker, Title, Toaster, addServerErrors, getFilterParam, getNextPageParam, getPreviousPageParam, isActionColumn, isFunctionColumn, isParamActive, isServerError, mapToDot, parseSearchFilters, searchFiltersToParams, setPartialParams, useFormSubmit, useScreenSize };
+export { AlertErrors, Archive, ArchiveButtonWithDialog, Backdrop, BulkActions, BulkDropDownActions, CheckboxField, CheckboxFormField, ComboBox, ComboBoxField, ComboBoxFormField, ComboBoxFromApi, ComboBoxFromApiField, ComboBoxFromApiFormField, ComboBoxOption, ComboBoxPaginatedFromApi, ComboBoxPaginatedFromApiField, ComboBoxPaginatedFromApiFormField, ConfirmSave, DateField, DateFormField, DateInput, DateRangeField, DateRangeInput, DateTime, DateTimeFormField, DateTimePicker, FilterButton, FilterDate, FilterDateFromTo, FilterDateRange, FilterLink, FilterNumberRange, FilterOptions, FilterOptionsExpandable, FilterPagination, FilterSelectOptions, FilterText, FilterType, GeneralErrors, GeneralErrorsInToast, HeaderResponsive, HeaderResponsivePaginated, HumanDate, IndeterminateCheckbox, InputErrors, Label, LoadingComponent, LocalStorage, MoreActions, NoCountPagination, NumberFormField, PAGINATED_IGNORE_ROW_CLICK, PaginatedTable, PaginatedTableClient, Pagination, ParallelDialog, ParallelDialogButtons, Popover, PortalSSR, RadioBoxField, Required, SaveButton, ScreenSize, Search, Select, SelectField, SelectFormField, SelectFromApi, SelectFromApiField, SelectFromApiFormField, SelectOption, SelectPaginatedFromApi, SelectPaginatedFromApiField, SelectPaginatedFromApiFormField, SideDialog, SidebarLayout, SidebarMenu, TOOLTIP_GLOBAL_ID, TOOLTIP_PARALLEL_ID, TOOLTIP_SIDEBAR_ID, TableLink, TextField, TextFormField, TextareaFormField, TimeFormField, TimePicker, Title, Toaster, addServerErrors, getFilterParam, getNextPageParam, getPreviousPageParam, isActionColumn, isFunctionColumn, isParamActive, isServerError, mapToDot, parseSearchFilters, searchFiltersToParams, setPartialParams, useFormSubmit, useHydrated, useScreenSize };
 //# sourceMappingURL=index.js.map

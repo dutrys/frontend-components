@@ -60,7 +60,9 @@ export declare const SelectFormField: <TFieldValues extends FieldValues = FieldV
 export declare const TextareaFormField: <TFieldValues extends FieldValues = FieldValues, TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>>(props: IInputRegisterProps<TFieldValues, TName> & {
     maxLength?: number;
 }) => import("react/jsx-runtime").JSX.Element;
-export declare const RadioBoxFormField: <T extends string>({ name, options, label, value, onChange, size, }: {
+export declare const RadioBoxField: <T extends string>({ name, options, label, value, onChange, size, radioClassName, labelClassName, }: {
+    radioClassName?: string;
+    labelClassName?: string;
     size?: "sm" | "xs" | "lg";
     name: string;
     value: T;

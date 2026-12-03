@@ -6,6 +6,7 @@ import { getNextPageParam, getPreviousPageParam, PaginateQuery, ResponseMeta } f
 import { LoadingComponent } from "../Loading";
 import { ComboBox, ComboBoxProps } from "./ComboBox";
 import { captureException } from "@sentry/nextjs";
+import { useHydrated } from "../utils/useHydrated";
 
 export type SelectPaginatedFromApiProps<TModel extends { meta: ResponseMeta; data: unknown[] }> = {
   name?: string;
@@ -36,6 +37,7 @@ export const ComboBoxPaginatedFromApi = <TModel extends { meta: ResponseMeta; da
   "size" | "multiple" | "defaultValue" | "type" | "value" | "children" | "onChange"
 > &
   SelectPaginatedFromApiProps<TModel>) => {
+  const hydrated = useHydrated();
   const [query, setQuery] = useState("");
   const [valueModel, setValueModel] = useState<TModel["data"][0] | null>(typeof value === "object" ? value : null);
   const { isLoading, data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery<TModel>({
@@ -139,6 +141,9 @@ export const ComboBoxPaginatedFromApi = <TModel extends { meta: ResponseMeta; da
   }, [value, loadedModel, byId]);
 
   const t = useTranslations();
+  // Server-rendered selects never have query data; hide loading state until hydrated so a cache
+  // filled by another select with the same queryKey can't cause a hydration mismatch.
+  const showLoading = isLoading && hydrated;
 
   const { ref, inView } = useInView({ threshold: 0.5 });
 
@@ -161,13 +166,13 @@ export const ComboBoxPaginatedFromApi = <TModel extends { meta: ResponseMeta; da
       value={valueModel}
       optionLabel={optionLabel}
       afterInput={
-        isLoading && !rest.disabled ? <LoadingComponent loadingClassName="loading-xs text-primary" /> : undefined
+        showLoading && !rest.disabled ? <LoadingComponent loadingClassName="loading-xs text-primary" /> : undefined
       }
-      hideNoItemsOption={isLoading}
+      hideNoItemsOption={showLoading}
       afterOptions={
         <>
           {rest.afterOptions}
-          {isFetchingNextPage || isLoading ? (
+          {isFetchingNextPage || showLoading ? (
             <LoadingComponent className="my-2" loadingClassName="loading-xs" />
           ) : (
             hasNextPage && (

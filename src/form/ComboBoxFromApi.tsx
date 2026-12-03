@@ -5,6 +5,7 @@ import { LoadingComponent } from "../Loading";
 import { useTranslations } from "next-intl";
 import { useInView } from "react-intersection-observer";
 import cx from "classnames";
+import { useHydrated } from "../utils/useHydrated";
 
 export type ComboBoxFromApiProps<TModel = unknown> = {
   queryFn: () => Promise<TModel[]>;
@@ -29,15 +30,19 @@ export const ComboBoxFromApi = <TModel = unknown,>({
   ...rest
 }: ComboBoxFromApiProps<TModel>) => {
   const t = useTranslations();
+  const hydrated = useHydrated();
   const [query, setQuery] = useState("");
 
-  const { isLoading, data } = useQuery<TModel[]>({
+  const queryResult = useQuery<TModel[]>({
     enabled: !rest.disabled,
     queryKey,
     queryFn,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
+
+  const data = hydrated ? queryResult.data : undefined;
+  const isLoading = hydrated && queryResult.isLoading;
 
   const [currentPage, setCurrentPage] = useState<number>(1);
   const onQueryChange = useCallback((q: string) => {

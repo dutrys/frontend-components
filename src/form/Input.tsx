@@ -358,14 +358,18 @@ export const TextareaFormField = <
   );
 };
 
-export const RadioBoxFormField = <T extends string>({
+export const RadioBoxField = <T extends string>({
   name,
   options,
   label = "",
   value,
   onChange,
   size,
+  radioClassName = "radio-primary",
+  labelClassName,
 }: {
+  radioClassName?: string;
+  labelClassName?: string;
   size?: "sm" | "xs" | "lg";
   name: string;
   value: T;
@@ -380,7 +384,7 @@ export const RadioBoxFormField = <T extends string>({
       "text-xs": size === "xs",
     })}
   >
-    {label || ""}
+    {label && labelClassName ? <span className={labelClassName}>{label}</span> : (label ?? "")}
     <div className="flex flex-col pt-2 gap-2">
       {Object.entries(options).map(([key, label]) => (
         <label key={key}>
@@ -391,7 +395,7 @@ export const RadioBoxFormField = <T extends string>({
             name={name}
             value={key}
             onChange={() => onChange(key as T)}
-            className={cx("radio radio-primary", {
+            className={cx("radio", radioClassName, {
               "radio-sm": size === "sm",
               "radio-lg": size === "lg",
               "radio-xs": size === "xs",
