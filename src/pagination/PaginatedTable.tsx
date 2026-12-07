@@ -76,7 +76,7 @@ export const isActionColumn = <TModel = any,>(column: ColumnType<TModel>): colum
 export const isFunctionColumn = <TModel = any,>(column: ColumnType<TModel>): column is FunctionColumn<TModel> =>
   typeof column === "object" && typeof (column as any).body === "function";
 
-const SearchField = ({ filterFields }: { filterFields?: FilterFields }) => {
+const SearchField = ({ filterFields, searchFields }: { searchFields?: string[]; filterFields?: FilterFields }) => {
   const t = useTranslations();
   const params = useParams();
   const searchParams = useSearchParams();
@@ -119,6 +119,7 @@ const SearchField = ({ filterFields }: { filterFields?: FilterFields }) => {
         <div className="join flex w-full pr-2">
           {filterFields ? (
             <Search
+              searchFields={searchFields}
               filterFields={filterFields}
               search={search}
               setSearch={setSearch}
@@ -165,9 +166,11 @@ export const PaginatedTable = <TModel extends { data: { id: number }[]; meta: Re
   toolbarClassName,
   group,
   filterFields,
+  searchFields,
 }: {
   /** Filters which can be added in search, e.g. `{ calendarTemplateId: { operators: ["$eq"], pagination: () => ({ queryKey, queryFn }) } }` */
   filterFields?: FilterFields;
+  searchFields?: string[];
   toolbarClassName?: string;
   group?: {
     by: (a: TModel["data"][number]) => string;
@@ -370,7 +373,7 @@ export const PaginatedTable = <TModel extends { data: { id: number }[]; meta: Re
               </button>
             </div>
           )}
-          {isSearchable && <SearchField filterFields={filterFields} />}
+          {isSearchable && <SearchField searchFields={searchFields} filterFields={filterFields} />}
 
           {displayConfig && (
             <div className="pr-2">

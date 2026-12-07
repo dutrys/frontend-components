@@ -39,7 +39,8 @@ export declare const parseSearchFilters: (filterFields: FilterFields, searchPara
 export declare const searchFiltersToParams: (filterFields: FilterFields, filters: SearchFilter[], searchParams: URLSearchParams | {
     get: (key: string) => string | null;
 }) => Record<string, string | string[]>;
-export declare const Search: ({ filterFields, search, setSearch, filters, setFilters, }: {
+export declare const Search: ({ searchFields, filterFields, search, setSearch, filters, setFilters, }: {
+    searchFields?: string[];
     filterFields: FilterFields;
     search: string;
     setSearch: (search: string) => void;

@@ -1,6 +1,6 @@
 import React, { useId, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { FunnelIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { FunnelIcon, MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import cx from "classnames";
 import { useQuery } from "@tanstack/react-query";
 import { ComboBoxPaginatedFromApi, SelectPaginatedFromApiProps } from "../form/ComboBoxPaginatedFromApi";
@@ -180,12 +180,14 @@ export const searchFiltersToParams = (
 };
 
 export const Search = ({
+  searchFields,
   filterFields,
   search,
   setSearch,
   filters,
   setFilters,
 }: {
+  searchFields?: string[];
   filterFields: FilterFields;
   search: string;
   setSearch: (search: string) => void;
@@ -220,6 +222,8 @@ export const Search = ({
   }, [currentWord, filterFields, filters, forced]);
 
   const isOpen = isFocused && suggestions.length > 0;
+  /** Opened while typing or with ctrl+space, also listing the fields searched by the typed term at its end */
+  const isPopupOpen = isFocused && (currentWord !== "" || forced) && (suggestions.length > 0 || !!searchFields?.length);
 
   const addFilter = (key: string) => {
     const existing = filters.some((f) => f.key === key);
@@ -367,7 +371,7 @@ export const Search = ({
             placeholder={filters.length === 0 ? t("pagination.searchPlaceholder") : undefined}
           />
         </div>
-        {isOpen && (
+        {isPopupOpen && (
           <ul
             className="menu menu-xs absolute left-0 top-full mt-1 w-full bg-base-100 rounded-box shadow-lg border border-base-300 z-50"
             data-testid="search-suggestions"
@@ -388,6 +392,32 @@ export const Search = ({
                 </button>
               </li>
             ))}
+            {searchFields && searchFields.length > 0 && (
+              <li
+                className={cx("menu-disabled pointer-events-none", {
+                  "border-t border-base-300 mt-1 pt-1": suggestions.length > 0,
+                })}
+                data-testid="search-fields"
+              >
+                <div className="flex flex-wrap items-center gap-1">
+                  <MagnifyingGlassIcon className="size-3 shrink-0 text-base-content/60" />
+                  {searchFields.map((field) => {
+                    let fieldLabel = field;
+                    if (fieldLabel === "id") {
+                      fieldLabel = "ID";
+                    } else if (t.has(`common.${fieldLabel}`)) {
+                      fieldLabel = t(`common.${fieldLabel}`);
+                    }
+
+                    return (
+                      <span key={field} className="badge badge-xs badge-ghost">
+                        {fieldLabel}
+                      </span>
+                    );
+                  })}
+                </div>
+              </li>
+            )}
           </ul>
         )}
       </div>

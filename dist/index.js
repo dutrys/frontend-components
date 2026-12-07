@@ -4,7 +4,7 @@ import * as React from 'react';
 import React__default, { useState, useRef, useEffect, useMemo, createContext, useContext, Fragment as Fragment$1, useSyncExternalStore, useCallback, useId } from 'react';
 import { useFloating, offset, flip, shift, arrow, autoUpdate, useFocus, useHover, safePolygon, useClick, useDismiss, useInteractions, FloatingPortal, FloatingArrow, size } from '@floating-ui/react';
 import cx from 'classnames';
-import { XMarkIcon, ExclamationTriangleIcon, CheckCircleIcon, ExclamationCircleIcon, ChevronDownIcon, EllipsisHorizontalIcon, CheckIcon, Cog6ToothIcon, AdjustmentsHorizontalIcon, ClockIcon, CalendarIcon, ChevronUpDownIcon, FunnelIcon, PlusIcon, RectangleStackIcon, QueueListIcon, MagnifyingGlassIcon, ChevronUpIcon, ChevronDoubleLeftIcon, ChevronDoubleRightIcon, ChevronDoubleDownIcon } from '@heroicons/react/24/outline';
+import { XMarkIcon, ExclamationTriangleIcon, CheckCircleIcon, ExclamationCircleIcon, ChevronDownIcon, EllipsisHorizontalIcon, CheckIcon, Cog6ToothIcon, AdjustmentsHorizontalIcon, ClockIcon, CalendarIcon, ChevronUpDownIcon, FunnelIcon, MagnifyingGlassIcon, PlusIcon, RectangleStackIcon, QueueListIcon, ChevronUpIcon, ChevronDoubleLeftIcon, ChevronDoubleRightIcon, ChevronDoubleDownIcon } from '@heroicons/react/24/outline';
 import { Tooltip } from 'react-tooltip';
 import { motion } from 'motion/react';
 import { useParams, useRouter, useSearchParams, usePathname } from 'next/navigation';
@@ -1767,7 +1767,7 @@ const searchFiltersToParams = (filterFields, filters, searchParams) => {
     }
     return params;
 };
-const Search = ({ filterFields, search, setSearch, filters, setFilters, }) => {
+const Search = ({ searchFields, filterFields, search, setSearch, filters, setFilters, }) => {
     const t = useTranslations();
     const inputRef = useRef(null);
     const [highlighted, setHighlighted] = useState(0);
@@ -1790,6 +1790,8 @@ const Search = ({ filterFields, search, setSearch, filters, setFilters, }) => {
             .map(([key]) => key);
     }, [currentWord, filterFields, filters, forced]);
     const isOpen = isFocused && suggestions.length > 0;
+    /** Opened while typing or with ctrl+space, also listing the fields searched by the typed term at its end */
+    const isPopupOpen = isFocused && (currentWord !== "" || forced) && (suggestions.length > 0 || !!searchFields?.length);
     const addFilter = (key) => {
         const existing = filters.some((f) => f.key === key);
         if (!existing) {
@@ -1878,11 +1880,22 @@ const Search = ({ filterFields, search, setSearch, filters, setFilters, }) => {
                                 setForced(false);
                             }, 
                             // daisyUI gives inputs in `.input` full width, which as flex basis wraps the input below the filters
-                            className: "grow basis-16 min-w-16 px-1", placeholder: filters.length === 0 ? t("pagination.searchPlaceholder") : undefined })] }), isOpen && (jsx("ul", { className: "menu menu-xs absolute left-0 top-full mt-1 w-full bg-base-100 rounded-box shadow-lg border border-base-300 z-50", "data-testid": "search-suggestions", children: suggestions.map((key, i) => (jsx("li", { children: jsx("button", { type: "button", className: cx({ "menu-active": i === highlighted }), onMouseDown: (e) => {
-                                // keep focus in the input so blur does not close the list before click
-                                e.preventDefault();
-                                addFilter(key);
-                            }, onMouseEnter: () => setHighlighted(i), children: jsx("span", { className: "font-semibold", children: key }) }) }, key))) }))] }) }));
+                            className: "grow basis-16 min-w-16 px-1", placeholder: filters.length === 0 ? t("pagination.searchPlaceholder") : undefined })] }), isPopupOpen && (jsxs("ul", { className: "menu menu-xs absolute left-0 top-full mt-1 w-full bg-base-100 rounded-box shadow-lg border border-base-300 z-50", "data-testid": "search-suggestions", children: [suggestions.map((key, i) => (jsx("li", { children: jsx("button", { type: "button", className: cx({ "menu-active": i === highlighted }), onMouseDown: (e) => {
+                                    // keep focus in the input so blur does not close the list before click
+                                    e.preventDefault();
+                                    addFilter(key);
+                                }, onMouseEnter: () => setHighlighted(i), children: jsx("span", { className: "font-semibold", children: key }) }) }, key))), searchFields && searchFields.length > 0 && (jsx("li", { className: cx("menu-disabled pointer-events-none", {
+                                "border-t border-base-300 mt-1 pt-1": suggestions.length > 0,
+                            }), "data-testid": "search-fields", children: jsxs("div", { className: "flex flex-wrap items-center gap-1", children: [jsx(MagnifyingGlassIcon, { className: "size-3 shrink-0 text-base-content/60" }), searchFields.map((field) => {
+                                        let fieldLabel = field;
+                                        if (fieldLabel === "id") {
+                                            fieldLabel = "ID";
+                                        }
+                                        else if (t.has(`common.${fieldLabel}`)) {
+                                            fieldLabel = t(`common.${fieldLabel}`);
+                                        }
+                                        return (jsx("span", { className: "badge badge-xs badge-ghost", children: fieldLabel }, field));
+                                    })] }) }))] }))] }) }));
 };
 const SearchFilterChip = ({ filter, operators, options, onChange, onRemove, }) => {
     const t = useTranslations();
@@ -1965,7 +1978,7 @@ const SearchFilterValue = ({ value, model, options, onRemove, }) => {
 const limits = [10, 20, 50, 100];
 const isActionColumn = (column) => typeof column === "object" && column.type === "actions";
 const isFunctionColumn = (column) => typeof column === "object" && typeof column.body === "function";
-const SearchField = ({ filterFields }) => {
+const SearchField = ({ filterFields, searchFields }) => {
     const t = useTranslations();
     const params = useParams();
     const searchParams = useSearchParams();
@@ -1987,9 +2000,9 @@ const SearchField = ({ filterFields }) => {
                         page: "",
                         ...(filterFields ? searchFiltersToParams(filterFields, filters, searchParams) : {}),
                     }, searchParams)).replace(/^\/(en|lt)\//, "/"), params.locale));
-            }, children: jsxs("div", { className: "join flex w-full pr-2", children: [filterFields ? (jsx(Search, { filterFields: filterFields, search: search, setSearch: setSearch, filters: filters, setFilters: setFilters })) : (jsx("input", { type: "text", value: search, onChange: (e) => setSearch(e.target.value), name: "search", className: "join-item input input-bordered input-xs outline-0 focus:ring-0 w-full focus:outline-0 focus:border-gray-500", placeholder: t("pagination.searchPlaceholder") })), jsx("button", { className: "join-item btn btn-neutral btn-xs uppercase", type: "submit", children: jsx(MagnifyingGlassIcon, { className: "w-4 h-4" }) })] }) }) }));
+            }, children: jsxs("div", { className: "join flex w-full pr-2", children: [filterFields ? (jsx(Search, { searchFields: searchFields, filterFields: filterFields, search: search, setSearch: setSearch, filters: filters, setFilters: setFilters })) : (jsx("input", { type: "text", value: search, onChange: (e) => setSearch(e.target.value), name: "search", className: "join-item input input-bordered input-xs outline-0 focus:ring-0 w-full focus:outline-0 focus:border-gray-500", placeholder: t("pagination.searchPlaceholder") })), jsx("button", { className: "join-item btn btn-neutral btn-xs uppercase", type: "submit", children: jsx(MagnifyingGlassIcon, { className: "w-4 h-4" }) })] }) }) }));
 };
-const PaginatedTable = ({ pagination, title, titleAbove, sortEnum, extraHeading, columns, caption, isSearchable = false, searchableShortcuts = [], addNew, bulkActions, addNewText, displayFilters, displayConfig, renderGridItem, rowClickHref, defaultDisplayAs = "list", toolbarClassName, group, filterFields, }) => {
+const PaginatedTable = ({ pagination, title, titleAbove, sortEnum, extraHeading, columns, caption, isSearchable = false, searchableShortcuts = [], addNew, bulkActions, addNewText, displayFilters, displayConfig, renderGridItem, rowClickHref, defaultDisplayAs = "list", toolbarClassName, group, filterFields, searchFields, }) => {
     const router = useRouter$1();
     const params = useParams();
     const searchParams = useSearchParams();
@@ -2076,7 +2089,7 @@ const PaginatedTable = ({ pagination, title, titleAbove, sortEnum, extraHeading,
                                             if (displayConfig) {
                                                 void store?.setConfig(displayConfig.name, { displayAs: "list" });
                                             }
-                                        }, children: jsx(QueueListIcon, { className: "size-4" }) })] })), isSearchable && jsx(SearchField, { filterFields: filterFields }), displayConfig && (jsx("div", { className: "pr-2", children: jsx(PaginationConfiguration, { disabled: displayAs !== "list", store: store, name: displayConfig.name, configName: configName, columns: columns, configs: { ...paginationConfigs, columns: columnsConfigs }, setConfigName: (name) => setConfigName(name), refresh: () => void refetchPaginationConfigs() }) }))] }), (pagination.meta.withoutCount ? pagination.data.length === 0 : pagination.meta.totalItems === 0) ? (jsxs(Fragment, { children: [caption, jsxs("div", { className: "text-center pt-40", children: [jsxs("span", { className: "text-base-content/", children: [t("pagination.noItems"), " ", jsx("span", { className: "align-middle text-3xl ", children: "\uD83D\uDE3F" })] }), addNew && (searchParams.get("search") || "") === "" && (jsx("p", { className: "mt-4", children: jsxs(Link, { className: "btn uppercase btn-outline", href: addLocale(addNew, params.locale), children: [jsx(PlusIcon, { width: 20 }), " ", addNewText || t("pagination.tryCreatingOne")] }) }))] })] })) : (jsxs(Fragment, { children: [jsx("div", { className: "overflow-x-auto max-h-screen w-screen sm:w-[calc(100vw-var(--sidebar-width))]", children: displayAs === "grid" && renderGridItem ? (jsx("div", { className: "grid sm:grid-cols-2 lg:grid-cols-3 gap-4 m-4 2xl:grid-cols-4 pt-28 pb-16", children: pagination.data.map((d) => renderGridItem(d)) })) : (jsxs("table", { className: `${styles$5.table} pb-16 table table-xs sm:table-sm md:table-md table-pin-rows table-pin-cols`, children: [jsx("caption", { className: "mt-28", children: caption ?? "" }), jsx("thead", { className: "top-28 [&>tr]:top-28", children: jsxs("tr", { children: [bulkActions && (jsx("th", { children: jsx(IndeterminateCheckbox, { className: "checkbox checkbox-xs", onChange: (e) => {
+                                        }, children: jsx(QueueListIcon, { className: "size-4" }) })] })), isSearchable && jsx(SearchField, { searchFields: searchFields, filterFields: filterFields }), displayConfig && (jsx("div", { className: "pr-2", children: jsx(PaginationConfiguration, { disabled: displayAs !== "list", store: store, name: displayConfig.name, configName: configName, columns: columns, configs: { ...paginationConfigs, columns: columnsConfigs }, setConfigName: (name) => setConfigName(name), refresh: () => void refetchPaginationConfigs() }) }))] }), (pagination.meta.withoutCount ? pagination.data.length === 0 : pagination.meta.totalItems === 0) ? (jsxs(Fragment, { children: [caption, jsxs("div", { className: "text-center pt-40", children: [jsxs("span", { className: "text-base-content/", children: [t("pagination.noItems"), " ", jsx("span", { className: "align-middle text-3xl ", children: "\uD83D\uDE3F" })] }), addNew && (searchParams.get("search") || "") === "" && (jsx("p", { className: "mt-4", children: jsxs(Link, { className: "btn uppercase btn-outline", href: addLocale(addNew, params.locale), children: [jsx(PlusIcon, { width: 20 }), " ", addNewText || t("pagination.tryCreatingOne")] }) }))] })] })) : (jsxs(Fragment, { children: [jsx("div", { className: "overflow-x-auto max-h-screen w-screen sm:w-[calc(100vw-var(--sidebar-width))]", children: displayAs === "grid" && renderGridItem ? (jsx("div", { className: "grid sm:grid-cols-2 lg:grid-cols-3 gap-4 m-4 2xl:grid-cols-4 pt-28 pb-16", children: pagination.data.map((d) => renderGridItem(d)) })) : (jsxs("table", { className: `${styles$5.table} pb-16 table table-xs sm:table-sm md:table-md table-pin-rows table-pin-cols`, children: [jsx("caption", { className: "mt-28", children: caption ?? "" }), jsx("thead", { className: "top-28 [&>tr]:top-28", children: jsxs("tr", { children: [bulkActions && (jsx("th", { children: jsx(IndeterminateCheckbox, { className: "checkbox checkbox-xs", onChange: (e) => {
                                                                 setSelected(e.target.checked ? pagination.data.map((model) => model.id) : []);
                                                             }, indeterminate: selected.length > 0 && selected.length < pagination.data.length, checked: pagination.data.every((model) => selected.includes(model.id)) }) })), columnsConfigs[configName].map((item, i) => {
                                                         const column = columns.find((c) => isActionColumn(c) ? "action" === item.name : c.name === item.name);
