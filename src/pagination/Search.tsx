@@ -409,8 +409,8 @@ export const Search = ({
                     let fieldLabel = field;
                     if (fieldLabel === "id") {
                       fieldLabel = "ID";
-                    } else if (t.has(`common.${fieldLabel}`)) {
-                      fieldLabel = t(`common.${fieldLabel}`);
+                    } else if (t.has(`common.${fieldLabel}` as any)) {
+                      fieldLabel = t(`common.${fieldLabel}` as any);
                     }
 
                     return (
