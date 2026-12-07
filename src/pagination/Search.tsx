@@ -221,9 +221,11 @@ export const Search = ({
       .map(([key]) => key);
   }, [currentWord, filterFields, filters, forced]);
 
-  const isOpen = isFocused && suggestions.length > 0;
-  /** Opened while typing or with ctrl+space, also listing the fields searched by the typed term at its end */
-  const isPopupOpen = isFocused && (currentWord !== "" || forced) && (suggestions.length > 0 || !!searchFields?.length);
+  /**
+   * Opened while a filter key is typed or with ctrl+space (also after other text is typed, then only the
+   * searched fields are shown), the searched fields are listed at its end
+   */
+  const isOpen = isFocused && (suggestions.length > 0 || (forced && !!searchFields?.length));
 
   const addFilter = (key: string) => {
     const existing = filters.some((f) => f.key === key);
@@ -271,7 +273,7 @@ export const Search = ({
       setHighlighted(0);
       return;
     }
-    if (isOpen) {
+    if (isOpen && suggestions.length > 0) {
       if (e.key === "ArrowDown") {
         e.preventDefault();
         setHighlighted((highlighted + 1) % suggestions.length);
@@ -287,6 +289,8 @@ export const Search = ({
         addFilter(suggestions[Math.min(highlighted, suggestions.length - 1)]);
         return;
       }
+    }
+    if (isOpen) {
       if (e.key === "Escape") {
         e.preventDefault();
         setIsFocused(false);
@@ -371,7 +375,7 @@ export const Search = ({
             placeholder={filters.length === 0 ? t("pagination.searchPlaceholder") : undefined}
           />
         </div>
-        {isPopupOpen && (
+        {isOpen && (
           <ul
             className="menu menu-xs absolute left-0 top-full mt-1 w-full bg-base-100 rounded-box shadow-lg border border-base-300 z-50"
             data-testid="search-suggestions"

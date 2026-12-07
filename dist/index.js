@@ -1789,9 +1789,11 @@ const Search = ({ searchFields, filterFields, search, setSearch, filters, setFil
             key.toLowerCase().startsWith(word))
             .map(([key]) => key);
     }, [currentWord, filterFields, filters, forced]);
-    const isOpen = isFocused && suggestions.length > 0;
-    /** Opened while typing or with ctrl+space, also listing the fields searched by the typed term at its end */
-    const isPopupOpen = isFocused && (currentWord !== "" || forced) && (suggestions.length > 0 || !!searchFields?.length);
+    /**
+     * Opened while a filter key is typed or with ctrl+space (also after other text is typed, then only the
+     * searched fields are shown), the searched fields are listed at its end
+     */
+    const isOpen = isFocused && (suggestions.length > 0 || (forced && !!searchFields?.length));
     const addFilter = (key) => {
         const existing = filters.some((f) => f.key === key);
         if (!existing) {
@@ -1831,7 +1833,7 @@ const Search = ({ searchFields, filterFields, search, setSearch, filters, setFil
             setHighlighted(0);
             return;
         }
-        if (isOpen) {
+        if (isOpen && suggestions.length > 0) {
             if (e.key === "ArrowDown") {
                 e.preventDefault();
                 setHighlighted((highlighted + 1) % suggestions.length);
@@ -1847,6 +1849,8 @@ const Search = ({ searchFields, filterFields, search, setSearch, filters, setFil
                 addFilter(suggestions[Math.min(highlighted, suggestions.length - 1)]);
                 return;
             }
+        }
+        if (isOpen) {
             if (e.key === "Escape") {
                 e.preventDefault();
                 setIsFocused(false);
@@ -1880,7 +1884,7 @@ const Search = ({ searchFields, filterFields, search, setSearch, filters, setFil
                                 setForced(false);
                             }, 
                             // daisyUI gives inputs in `.input` full width, which as flex basis wraps the input below the filters
-                            className: "grow basis-16 min-w-16 px-1", placeholder: filters.length === 0 ? t("pagination.searchPlaceholder") : undefined })] }), isPopupOpen && (jsxs("ul", { className: "menu menu-xs absolute left-0 top-full mt-1 w-full bg-base-100 rounded-box shadow-lg border border-base-300 z-50", "data-testid": "search-suggestions", children: [suggestions.map((key, i) => (jsx("li", { children: jsx("button", { type: "button", className: cx({ "menu-active": i === highlighted }), onMouseDown: (e) => {
+                            className: "grow basis-16 min-w-16 px-1", placeholder: filters.length === 0 ? t("pagination.searchPlaceholder") : undefined })] }), isOpen && (jsxs("ul", { className: "menu menu-xs absolute left-0 top-full mt-1 w-full bg-base-100 rounded-box shadow-lg border border-base-300 z-50", "data-testid": "search-suggestions", children: [suggestions.map((key, i) => (jsx("li", { children: jsx("button", { type: "button", className: cx({ "menu-active": i === highlighted }), onMouseDown: (e) => {
                                     // keep focus in the input so blur does not close the list before click
                                     e.preventDefault();
                                     addFilter(key);
