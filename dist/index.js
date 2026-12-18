@@ -2433,6 +2433,11 @@ const parseDateFromUri = (val) => {
     if (match && match[2]) {
         return match[2];
     }
+    // filter expression (`filter=`), e.g. `(dates.startDate=$lte:2026-12-18 OR ...) AND ...`: take the first date
+    const expression = val.match(/=\$(lte|gte|lt|gt):([0-9-]+)/);
+    if (expression && expression[2]) {
+        return expression[2];
+    }
     return undefined;
 };
 const FilterDate = ({ filter, fieldsetClassName, label, mode, defaultValue = null, }) => {
