@@ -801,9 +801,9 @@ declare const FilterNumberRange: ({ filter, fieldsetClassName, from, to, options
     onCovertFromValue: (value: number | null) => number;
 }) => react_jsx_runtime.JSX.Element;
 declare const FilterDate: ({ filter, fieldsetClassName, label, mode, defaultValue, }: {
-    mode: "btw" | "gte" | "lte";
+    mode: "btw" | "gte" | "lte" | ((date: Date | null) => Record<string, string | string[]>);
     fieldsetClassName?: string;
-    filter: string;
+    filter?: string;
     label: string;
     defaultValue?: Date | null;
 }) => react_jsx_runtime.JSX.Element;

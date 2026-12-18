@@ -121,16 +121,18 @@ export const FilterDate = ({
   mode,
   defaultValue = null,
 }: {
-  mode: "btw" | "gte" | "lte";
+  mode: "btw" | "gte" | "lte" | ((date: Date | null) => Record<string, string | string[]>);
   fieldsetClassName?: string;
-  filter: string;
+  filter?: string;
   label: string;
   defaultValue?: Date | null;
 }) => {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const dateString = parseDateFromUri(getFilterParam(searchParams, filter) ?? "");
+  const dateString = parseDateFromUri(
+    (filter ? getFilterParam(searchParams, filter) : searchParams.get("filter")) ?? "",
+  );
   const defaultDate: Date | null =
     (dateString ? (parseDateTime(dateString, null) as Date | null) : null) ?? defaultValue;
 
@@ -140,12 +142,12 @@ export const FilterDate = ({
       if (mode === "btw") {
         params[`filter.${filter}`] =
           `$btw:${format(startOfDay(date), "yyyy-MM-dd HH:mm:ss")},${format(endOfDay(date), "yyyy-MM-dd HH:mm:ss")}`;
-      } else {
+      } else if (mode === "gte" || mode === "lte") {
         params[`filter.${filter}`] = `$${mode}:${format(startOfDay(date), "yyyy-MM-dd HH:mm:ss")}`;
       }
     }
 
-    router.replace(setPartialParams(params, searchParams));
+    router.replace(setPartialParams(typeof mode === "function" ? { ...mode(date), page: "" } : params, searchParams));
   };
 
   return (

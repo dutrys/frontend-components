@@ -1,3 +1,5 @@
 node_modules
 *.tsbuildinfo
 .rollup.cache
+.claude
+skills-lock.json

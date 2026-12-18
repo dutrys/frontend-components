@@ -2438,7 +2438,7 @@ const parseDateFromUri = (val) => {
 const FilterDate = ({ filter, fieldsetClassName, label, mode, defaultValue = null, }) => {
     const searchParams = useSearchParams();
     const router = useRouter$1();
-    const dateString = parseDateFromUri(getFilterParam(searchParams, filter) ?? "");
+    const dateString = parseDateFromUri((filter ? getFilterParam(searchParams, filter) : searchParams.get("filter")) ?? "");
     const defaultDate = (dateString ? parseDateTime(dateString, null) : null) ?? defaultValue;
     const submit = (date) => {
         const params = { page: "" };
@@ -2447,11 +2447,11 @@ const FilterDate = ({ filter, fieldsetClassName, label, mode, defaultValue = nul
                 params[`filter.${filter}`] =
                     `$btw:${format(startOfDay(date), "yyyy-MM-dd HH:mm:ss")},${format(endOfDay(date), "yyyy-MM-dd HH:mm:ss")}`;
             }
-            else {
+            else if (mode === "gte" || mode === "lte") {
                 params[`filter.${filter}`] = `$${mode}:${format(startOfDay(date), "yyyy-MM-dd HH:mm:ss")}`;
             }
         }
-        router.replace(setPartialParams(params, searchParams));
+        router.replace(setPartialParams(typeof mode === "function" ? { ...mode(date), page: "" } : params, searchParams));
     };
     return (jsx("div", { className: cx(fieldsetClassName), children: jsxs("label", { className: "floating-label grow", children: [jsx(DateInput, { placeholder: label, value: defaultDate, size: "xs", className: "join-item", onChange: (date) => submit(date) }), jsx("span", { className: "label-text-alt", children: label.toString() })] }) }));
 };

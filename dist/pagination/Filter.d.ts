@@ -10,9 +10,9 @@ export declare const FilterNumberRange: ({ filter, fieldsetClassName, from, to, 
     onCovertFromValue: (value: number | null) => number;
 }) => import("react/jsx-runtime").JSX.Element;
 export declare const FilterDate: ({ filter, fieldsetClassName, label, mode, defaultValue, }: {
-    mode: "btw" | "gte" | "lte";
+    mode: "btw" | "gte" | "lte" | ((date: Date | null) => Record<string, string | string[]>);
     fieldsetClassName?: string;
-    filter: string;
+    filter?: string;
     label: string;
     defaultValue?: Date | null;
 }) => import("react/jsx-runtime").JSX.Element;
