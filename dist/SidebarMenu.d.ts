@@ -6,6 +6,8 @@ export type MenuItem<T = string> = {
     icon: React.ComponentType<{
         className?: string;
     }>;
+    /** Short label next to the name, shown in the corner of the icon when the menu is collapsed */
+    badge?: string;
     claim?: T[];
 };
 export type MenuItemWithSubmenu<T = string> = Omit<MenuItem<T>, "href"> & {

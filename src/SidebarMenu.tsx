@@ -13,6 +13,8 @@ export type MenuItem<T = string> = {
   href: string;
   name: string;
   icon: React.ComponentType<{ className?: string }>;
+  /** Short label next to the name, shown in the corner of the icon when the menu is collapsed */
+  badge?: string;
   claim?: T[];
 };
 
@@ -21,6 +23,9 @@ export type MenuItemWithSubmenu<T = string> = Omit<MenuItem<T>, "href"> & {
   onClick?: () => void;
   items?: MenuItem<T>[] | (() => React.ReactNode);
 };
+
+const Badge = ({ badge, className }: { badge?: string; className?: string }) =>
+  badge ? <span className={cx("badge badge-success badge-xs font-bold", className)}>{badge}</span> : null;
 
 const Item = ({
   item,
@@ -63,6 +68,7 @@ const Item = ({
     >
       <item.icon className={cx("mx-auto", { "size-5": expanded, "size-7": !expanded })} />
       {expanded && item.name}
+      <Badge badge={item.badge} className={cx({ "absolute top-0 right-0": !expanded })} />
       {children}
     </Link>
   </li>
@@ -120,6 +126,7 @@ export const SidebarMenu = ({
                         >
                           <sub.icon className="size-5" />
                           {sub.name}
+                          <Badge badge={sub.badge} />
                         </Link>
                       </li>
                     ))}
@@ -144,6 +151,7 @@ export const SidebarMenu = ({
               <summary className="hover:bg-white/10 text-white/80 hover:text-white">
                 <item.icon className="mx-auto size-5" />
                 {item.name}
+                <Badge badge={item.badge} />
               </summary>
               <ul>
                 {item.items.map((sub, i) => (

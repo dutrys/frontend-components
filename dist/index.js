@@ -2338,6 +2338,7 @@ const ArchiveButtonWithDialog = ({ title, archive, children, formatErrors, onSuc
 var styles$1 = {"sidebar":"Tooltip-module_sidebar__4Rs5S"};
 
 const TOOLTIP_SIDEBAR_ID = "sidebar";
+const Badge = ({ badge, className }) => badge ? jsx("span", { className: cx("badge badge-success badge-xs font-bold", className), children: badge }) : null;
 const Item = ({ item, active, children, disableTooltip, forceHover, expanded, onClick, }) => (jsx("li", { children: jsxs(Link, { href: item.href || "/", prefetch: false, onClick: item.onClick
             ? (e) => {
                 e.preventDefault();
@@ -2348,7 +2349,7 @@ const Item = ({ item, active, children, disableTooltip, forceHover, expanded, on
             "bg-white/20": active,
             "justify-center items-center": !expanded,
             "bg-white/10 text-white": forceHover,
-        }), children: [jsx(item.icon, { className: cx("mx-auto", { "size-5": expanded, "size-7": !expanded }) }), expanded && item.name, children] }) }));
+        }), children: [jsx(item.icon, { className: cx("mx-auto", { "size-5": expanded, "size-7": !expanded }) }), expanded && item.name, jsx(Badge, { badge: item.badge, className: cx({ "absolute top-0 right-0": !expanded }) }), children] }) }));
 const SidebarMenu = ({ menu, active, expanded, onClick, }) => (jsx("ul", { className: cx("menu w-full"), children: menu.map((item, i) => {
         if ((typeof item.items === "function" || (Array.isArray(item.items) && item.items.length > 0)) &&
             item.items &&
@@ -2356,11 +2357,11 @@ const SidebarMenu = ({ menu, active, expanded, onClick, }) => (jsx("ul", { class
             return (jsx(Popover, { backgroundColor: "bg-nav-popover/95", placement: "right-start", arrowSize: { width: 10, height: 5 }, title: (ref, props, isOpen) => (jsx("div", { ref: ref, ...props, children: jsx(Item, { disableTooltip: true, item: item, onClick: onClick, active: active(item) || (Array.isArray(item.items) && item.items.some((i) => active(i))), forceHover: isOpen }) })), children: (close) => (jsx("div", { "data-theme": "dim", style: { background: "unset" }, children: Array.isArray(item.items) ? (jsx("ul", { className: "menu p-1", children: item.items?.map((sub, i) => (jsx("li", { children: jsxs(Link, { href: sub.href, onClick: (e) => {
                                     close();
                                     onClick?.(e);
-                                }, className: "text-white", children: [jsx(sub.icon, { className: "size-5" }), sub.name] }) }, i))) })) : (item.items()) })) }, `${item.name}-${i}`));
+                                }, className: "text-white", children: [jsx(sub.icon, { className: "size-5" }), sub.name, jsx(Badge, { badge: sub.badge })] }) }, i))) })) : (item.items()) })) }, `${item.name}-${i}`));
         }
         if (expanded && Array.isArray(item.items) && item.items.length > 0) {
             const isActive = item.items.some((s) => active(s));
-            return (jsx("li", { children: jsxs("details", { className: cx({ "rounded-box bg-gradient-to-b from-white/20 to-white/5": isActive }), open: isActive, children: [jsxs("summary", { className: "hover:bg-white/10 text-white/80 hover:text-white", children: [jsx(item.icon, { className: "mx-auto size-5" }), item.name] }), jsx("ul", { children: item.items.map((sub, i) => (jsx(Item, { onClick: onClick, expanded: expanded, item: sub, active: active(sub) }, `${i}-${sub.name}`))) })] }) }, `${item.name}-${i}`));
+            return (jsx("li", { children: jsxs("details", { className: cx({ "rounded-box bg-gradient-to-b from-white/20 to-white/5": isActive }), open: isActive, children: [jsxs("summary", { className: "hover:bg-white/10 text-white/80 hover:text-white", children: [jsx(item.icon, { className: "mx-auto size-5" }), item.name, jsx(Badge, { badge: item.badge })] }), jsx("ul", { children: item.items.map((sub, i) => (jsx(Item, { onClick: onClick, expanded: expanded, item: sub, active: active(sub) }, `${i}-${sub.name}`))) })] }) }, `${item.name}-${i}`));
         }
         return jsx(Item, { onClick: onClick, expanded: expanded, item: item, active: active(item) }, `${item.name}-${i}`);
     }) }));
